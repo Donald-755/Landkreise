@@ -16,6 +16,20 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="intro" class="intro" aria-hidden="true">
+  <div class="in-bars"><i></i><i></i><i></i></div>
+  <div class="in-stage">
+    <div class="in-mapwrap">
+      <svg id="intro-map" class="in-map"></svg>
+      <div class="in-sticker"><b class="mono" id="intro-count">000</b><span>Kreise</span></div>
+    </div>
+    <h1 class="in-title"><span>Kreise</span><span>Deutschlands</span></h1>
+  </div>
+  <p class="in-skip">Tippen zum Überspringen</p>
+</div>
+<script>
+  try { if ((JSON.parse(localStorage.getItem('kreise3.settings') || '{}')).intro === false) document.getElementById('intro').className = 'intro gone'; } catch (e) {}
+</script>
 
 <div id="app">
 
@@ -46,6 +60,14 @@
           <button type="button" data-v="all">Alle</button>
           <button type="button" data-v="lk">Landkreise</button>
           <button type="button" data-v="ks">Städte</button>
+        </div>
+      </div>
+      <div class="opt">
+        <span class="opt-label">Versuche</span>
+        <div class="seg" id="seg-tries">
+          <button type="button" data-v="1">1</button>
+          <button type="button" data-v="2">2</button>
+          <button type="button" data-v="3">3</button>
         </div>
       </div>
       <div class="opt">
@@ -127,7 +149,7 @@
     <section class="card pad">
       <h3>So funktioniert's</h3>
       <dl class="howto">
-        <dt><span class="dot d-red"></span>Anklicken</dt><dd>Ein Name wird genannt. Tippen Sie auf den passenden Kreis. Nach drei Fehlversuchen blinkt die Lösung.</dd>
+        <dt><span class="dot d-red"></span>Anklicken</dt><dd>Ein Name wird genannt. Tippen Sie auf den passenden Kreis. Jeder falsche Tipp kostet einen Versuch; sind alle verbraucht, blinkt die Lösung und es geht weiter.</dd>
         <dt><span class="dot d-gold"></span>Eintippen</dt><dd>Ein Kreis ist markiert. Schreiben Sie den Namen. Kurzformen wie „Halle“ oder „Lindau“ werden erkannt.</dd>
         <dt><span class="dot d-white"></span>Auswahl</dt><dd>Ein Kreis ist markiert. Wählen Sie aus vier Namen. Die falschen Antworten stammen aus der Nachbarschaft.</dd>
         <dt><span class="dot d-black"></span>Erkunden</dt><dd>Tippen Sie frei auf die Karte, um Name, Art, Bundesland und Regierungsbezirk zu sehen.</dd>
@@ -150,6 +172,12 @@
         <li><b>„Zum Home-Bildschirm“</b> wählen.</li>
       </ol>
       <p class="small">Danach startet die App im Vollbild und funktioniert auch ohne Internet.</p>
+    </section>
+
+    <section class="card pad">
+      <h3>Einstellungen</h3>
+      <label class="check"><input type="checkbox" id="intro-toggle"><span>Intro beim Start zeigen</span></label>
+      <button class="btn btn-block" id="intro-replay" type="button" style="margin-top:14px">Intro jetzt abspielen</button>
     </section>
 
     <section class="card pad">
@@ -181,7 +209,7 @@
       <span class="g-label" id="g-label"></span>
       <span class="g-name" id="g-name"></span>
     </div>
-    <div class="g-count mono"><span id="g-prog"></span><b id="g-score"></b></div>
+    <div class="g-count mono"><span id="g-prog"></span><b id="g-score"></b><span class="g-tries" id="g-tries" aria-label="Verbleibende Versuche"></span></div>
   </div>
   <div class="g-bar" id="g-bar"><i id="g-fill"></i></div>
 

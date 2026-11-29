@@ -8,10 +8,14 @@ Unten gibt es eine Tab-Leiste mit vier Bereichen:
 
 | Tab | Inhalt |
 |---|---|
-| **Spielen** | Zeigt das gewählte Gebiet mit Mini-Karte und Lernfortschritt. Dazu kommen ein Filter (Alle / Landkreise / Städte), die Rundenlänge (Alle / 10 / 25) und vier Modus-Kacheln mit dem jeweiligen Rekord. Ein Tipp auf eine Kachel startet das Spiel. |
+| **Spielen** | Zeigt das gewählte Gebiet mit Mini-Karte und Lernfortschritt. Dazu kommen ein Filter (Alle / Landkreise / Städte), die Zahl der Versuche (1 / 2 / 3), die Rundenlänge (Alle / 10 / 25) und vier Modus-Kacheln mit dem jeweiligen Rekord. Ein Tipp auf eine Kachel startet das Spiel. |
 | **Gebiete** | Kacheln mit Mini-Karte für ganz Deutschland, die 16 Bundesländer, die 19 Regierungsbezirke und die ehemaligen Bezirke. Jede Kachel zeigt einen Fortschrittsbalken. |
 | **Statistik** | Lernstand für jeden der 400 Kreise (sicher / geübt / schwach / neu) als Kennzahlen und als Fortschrittskarte. Dazu die schwierigsten Kreise mit der Schaltfläche „Diese üben“ und eine Rekordliste. |
 | **Info** | Spielanleitung, Farblegende, Anleitung für den Home-Bildschirm und die Datenquelle. |
+
+**Intro:** Beim Start läuft eine Animation von etwa 5 Sekunden. Zuerst füllen die Flaggenstreifen den Bildschirm und rollen sich zu einer Leiste ein. Danach baut sich die Karte Kreis für Kreis mit einem Zähler bis 400 auf, und zum Schluss erscheint der Titel. Antippen überspringt das Intro. Unter *Info → Einstellungen* können Sie es abschalten oder erneut abspielen.
+
+**Versuche:** Pro Frage gibt es 1, 2 oder 3 Versuche, einstellbar im Tab *Spielen*. Jeder falsche Tipp zählt, auch auf bereits gelöste Kreise. Die übrigen Versuche zeigt das gelbe Frage-Banner an. Sind alle verbraucht, wird die Lösung gezeigt und es geht weiter.
 
 **Spielmodi** (angelehnt an Seterra): *Anklicken*, *Eintippen* (mit Vorschlägen), *Auswahl* (vier Antworten aus der Nachbarschaft) und *Erkunden* (ohne Wertung, mit Infokarte und einblendbaren Namen).
 
@@ -35,7 +39,7 @@ Nach jeder Runde öffnet sich ein Ergebnisblatt mit Prozentwert, Zeit und Fehler
 
 ## Updates
 
-Wenn Sie Dateien ändern, erhöhen Sie in `sw.js` die Versionsnummer (z. B. `kreise-v4` → `kreise-v5`). Dann laden installierte Apps die neue Version.
+Wenn Sie Dateien ändern, erhöhen Sie in `sw.js` die Versionsnummer (z. B. `kreise-v5` → `kreise-v6`). Dann laden installierte Apps die neue Version.
 
 ## Dateien
 

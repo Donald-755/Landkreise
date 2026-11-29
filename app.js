@@ -3,7 +3,7 @@
 (function () {
   const G = window.GEO;
   if (!G) return; // Hinweis kommt aus index.html
-  const VERSION = '3.0';
+  const VERSION = '3.1';
   const K = G.kreise;
   K.forEach((k, i) => { k.i = i; k.city = k.t !== 'Landkreis'; });
 
@@ -47,7 +47,8 @@
     get(k, d) { try { const v = localStorage.getItem('kreise3.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('kreise3.' + k, JSON.stringify(v)); } catch (e) { /* privat/voll */ } }
   };
-  const settings = Object.assign({ region: 'DE', filter: 'all', len: 0 }, store.get('settings', {}));
+  const settings = Object.assign({ region: 'DE', filter: 'all', len: 0, tries: 3, intro: true }, store.get('settings', {}));
+  if (![1, 2, 3].includes(settings.tries)) settings.tries = 3;
   if (!RK[settings.region]) settings.region = 'DE';
   let stats = store.get('stats', {});     // NUTS-ID → [gesehen, auf Anhieb, Fehler]
   let records = store.get('records', {}); // mode:region:filter → {pct, ms, n, date}
@@ -230,6 +231,48 @@
   }
 
   // ============================================================
+  // Intro-Animation (ca. 5 Sekunden, antippen überspringt)
+  // ============================================================
+  const intro = $('#intro'), introMap = $('#intro-map');
+  let introRAF = 0;
+  function buildIntro() {
+    introMap.textContent = '';
+    introMap.setAttribute('viewBox', '0 0 ' + G.w + ' ' + G.h);
+    introMap.appendChild(sv('path', { d: G.lines.outline, class: 'sh' }));
+    const T0 = 1.15, T1 = 2.75; // Zeitfenster, in dem die Kreise erscheinen (s)
+    const delays = K.map(k => {
+      const y = k.c[1] / G.h;
+      return T0 + Math.min(1, Math.max(0, y + (Math.random() - 0.5) * 0.12)) * (T1 - T0);
+    });
+    K.forEach((k, i) => {
+      const band = k.c[1] < G.h / 3 ? 0 : k.c[1] < 2 * G.h / 3 ? 1 : 2;
+      const p = sv('path', { d: k.d, class: 'k b' + band }); p.style.animationDelay = delays[i].toFixed(3) + 's';
+      introMap.appendChild(p);
+    });
+    introMap.appendChild(sv('path', { d: G.lines.outline, class: 'ol' }));
+    const sorted = delays.slice().sort((x, y) => x - y), cnt = $('#intro-count'), t0 = performance.now();
+    cancelAnimationFrame(introRAF);
+    const tick = now => {
+      const t = (now - t0) / 1000; let n = 0;
+      while (n < sorted.length && sorted[n] + 0.1 <= t) n++;
+      cnt.textContent = String(n).padStart(3, '0');
+      if (n < sorted.length && !intro.classList.contains('gone')) introRAF = requestAnimationFrame(tick);
+    };
+    introRAF = requestAnimationFrame(tick);
+  }
+  function endIntro() { intro.classList.add('gone'); cancelAnimationFrame(introRAF); }
+  function playIntro() {
+    intro.classList.remove('skip'); intro.classList.add('gone'); void intro.offsetWidth;
+    buildIntro(); intro.classList.remove('gone');
+  }
+  intro.addEventListener('animationend', e => { if (e.target === intro) endIntro(); });
+  intro.addEventListener('click', () => { if (!intro.classList.contains('gone')) intro.classList.add('skip'); });
+  if (!intro.classList.contains('gone')) buildIntro();
+  $('#intro-toggle').checked = settings.intro !== false;
+  $('#intro-toggle').addEventListener('change', e => { settings.intro = e.target.checked; saveSettings(); });
+  $('#intro-replay').addEventListener('click', playIntro);
+
+  // ============================================================
   // Navigation
   // ============================================================
   let tab = 'play';
@@ -280,6 +323,7 @@
     $('#cur-progress').textContent = pr.sure + ' von ' + pr.n + ' sicher gelernt';
     $$('#seg-filter button').forEach(b => b.classList.toggle('on', b.dataset.v === settings.filter));
     $$('#seg-len button').forEach(b => b.classList.toggle('on', +b.dataset.v === settings.len));
+    $$('#seg-tries button').forEach(b => b.classList.toggle('on', +b.dataset.v === settings.tries));
     $$('.t-best[data-best]').forEach(el => {
       const rec = records[recKey(el.dataset.best, settings.region, settings.filter)];
       el.textContent = rec ? 'Rekord ' + rec.pct + ' % · ' + fmt(rec.ms) : 'Noch kein Rekord';
@@ -289,6 +333,7 @@
   $('#cur-region').addEventListener('click', () => showTab('regions'));
   $$('#seg-filter button').forEach(b => b.addEventListener('click', () => { settings.filter = b.dataset.v; saveSettings(); renderPlay(); }));
   $$('#seg-len button').forEach(b => b.addEventListener('click', () => { settings.len = +b.dataset.v; saveSettings(); renderPlay(); }));
+  $$('#seg-tries button').forEach(b => b.addEventListener('click', () => { settings.tries = +b.dataset.v; saveSettings(); renderPlay(); }));
   $$('.tile').forEach(t => t.addEventListener('click', () => startGame(t.dataset.mode)));
 
   // ============================================================
@@ -422,7 +467,7 @@
     const partial = !opt.pool && mode !== 'explore' && settings.len > 0 && settings.len < order.length;
     if (partial) order = order.slice(0, settings.len);
     const ranked = !opt.pool && !opt.retry && !partial && mode !== 'explore';
-    game = { mode, full, order, pos: 0, tries: 0, status: {}, first: 0, wrong: 0, t0: Date.now(), done: false, locked: false,
+    game = { mode, full, order, pos: 0, tries: 0, max: settings.tries, status: {}, first: 0, wrong: 0, t0: Date.now(), done: false, locked: false,
       ranked, retry: !!opt.retry, region: settings.region, filter: settings.filter, opt };
     const inFull = new Set(full);
     map.paths.forEach((p, i) => p.setAttribute('class', 'k' + (inFull.has(i) ? '' : ' off')));
@@ -443,6 +488,16 @@
     if (!ex) timer = setInterval(() => { if (game && !game.done) $('#g-timer').textContent = fmt(Date.now() - game.t0); }, 250);
   }
 
+  function drawTries() {
+    const el = $('#g-tries'); el.innerHTML = '';
+    for (let j = 0; j < game.max; j++) { const i = document.createElement('i'); if (j >= game.max - game.tries) i.className = 'used'; el.appendChild(i); }
+    el.title = (game.max - game.tries) + ' von ' + game.max + ' Versuchen übrig';
+  }
+  function useTry() { // Fehlversuch verbuchen; true, wenn keine Versuche mehr übrig
+    game.tries++; game.wrong++; drawTries();
+    const el = $('#g-tries'); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    return game.tries >= game.max;
+  }
   function stats_() {
     const n = game.order.length, a = game.pos;
     $('#g-prog').textContent = Math.min(a + (game.done ? 0 : 1), n) + '/' + n;
@@ -452,7 +507,7 @@
 
   function next(first) {
     if (!first) game.pos++;
-    game.tries = 0; game.locked = false; map.clearMarks();
+    game.tries = 0; game.locked = false; map.clearMarks(); drawTries();
     map.paths.forEach(p => p.classList.remove('hl', 'blink', 'wrong'));
     stats_();
     if (game.pos >= game.order.length) return finish();
@@ -485,18 +540,17 @@
     if (game.mode === 'explore') return explore(i);
     if (game.done || game.locked || game.mode !== 'click') return;
     const p = map.paths[i];
-    if (p.classList.contains('off') || game.status[i]) return;
+    if (p.classList.contains('off')) return; // Kreise außerhalb des Gebiets sind nicht wählbar
     const target = game.order[game.pos];
     if (i === target) { resolve(true); toast(game.tries ? 'Richtig' : 'Richtig!', 'good'); next(); return; }
-    if (!game.order.includes(i) && (game.retry || game.order.length < game.full.length)) { toast(K[i].n); return; }
-    game.tries++; game.wrong++;
-    p.classList.remove('wrong'); void p.getBBox(); p.classList.add('wrong');
-    setTimeout(() => p.classList.remove('wrong'), 900);
-    if (game.tries >= 3) {
+    // Jeder andere Tipp kostet einen Versuch – auch auf bereits gelöste Kreise
+    const out = useTry();
+    if (!game.status[i]) { p.classList.remove('wrong'); void p.getBBox(); p.classList.add('wrong'); setTimeout(() => p.classList.remove('wrong'), 900); }
+    if (out) {
       game.locked = true; toast('Gesucht war ' + K[target].n, 'bad');
       map.paths[target].classList.add('blink'); map.mark(target, 'pulse failmark'); map.ensureVisible(target);
       setTimeout(() => { resolve(false); next(); }, 2200);
-    } else toast('Das ist ' + K[i].n, 'bad');
+    } else toast('Das ist ' + K[i].n + (game.status[i] ? ' (schon gelöst)' : '') + ' – noch ' + (game.max - game.tries) + (game.max - game.tries === 1 ? ' Versuch' : ' Versuche'), 'bad');
   }
 
   // Eintippen
@@ -518,12 +572,12 @@
     const v = inp.value.trim(); if (!v) return;
     const k = K[game.order[game.pos]];
     if (matches(k, v)) { resolve(true); toast('Richtig: ' + k.n, 'good'); next(); return; }
-    game.tries++; game.wrong++;
+    const out = useTry();
     inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake');
-    if (game.tries >= 3) reveal(k);
-    else { toast('Falsch – noch ' + (3 - game.tries) + (game.tries === 2 ? ' Versuch' : ' Versuche'), 'bad'); inp.select(); }
+    if (out) reveal(k);
+    else { const r = game.max - game.tries; toast('Falsch – noch ' + r + (r === 1 ? ' Versuch' : ' Versuche'), 'bad'); inp.select(); }
   }
-  $('#giveup').onclick = () => { if (game && !game.locked && !game.done) { game.tries = 3; game.wrong++; reveal(K[game.order[game.pos]]); } };
+  $('#giveup').onclick = () => { if (game && !game.locked && !game.done) { game.wrong++; game.tries = game.max; drawTries(); reveal(K[game.order[game.pos]]); } };
   function reveal(k) {
     game.locked = true; toast('Lösung: ' + k.n, 'bad');
     $('#g-name').textContent = k.n;
@@ -544,8 +598,8 @@
       b.onclick = () => {
         if (game.locked || b.disabled) return;
         if (j === k.i) { b.classList.add('right'); game.locked = true; resolve(true); $('#g-name').textContent = k.n; setTimeout(next, 600); return; }
-        b.classList.add('wrongc'); b.disabled = true; game.tries++; game.wrong++;
-        if (game.tries >= 3) {
+        b.classList.add('wrongc'); b.disabled = true;
+        if (useTry()) {
           game.locked = true; [...box.children].forEach(x => { if (x.textContent === k.n) x.classList.add('right'); });
           $('#g-name').textContent = k.n; setTimeout(() => { resolve(false); next(); }, 1600);
         }
