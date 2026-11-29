@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Kreise Deutschlands – Lernanwendung</title>
+<meta name="description" content="Lernanwendung für die 400 Landkreise und kreisfreien Städte Deutschlands.">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kreise">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="flag" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<!-- ============ STARTSEITE ============ -->
+<main id="screen-menu" class="screen active">
+  <header class="masthead">
+    <div class="masthead-text">
+      <p class="kicker">Lernanwendung Geografie</p>
+      <h1>Kreise Deutschlands</h1>
+    </div>
+  </header>
+
+  <div class="menu-body">
+    <figure class="preview">
+      <svg id="preview" aria-label="Vorschau des gewählten Gebiets"></svg>
+      <figcaption id="preview-caption"></figcaption>
+    </figure>
+
+    <section class="block">
+      <h2><span class="step">1</span> Modus</h2>
+      <div class="modes" id="modes" role="radiogroup">
+        <label class="mode"><input type="radio" name="mode" value="click" checked>
+          <span class="mode-title">Anklicken</span>
+          <span class="mode-desc">Der Name wird genannt – tippen Sie auf den richtigen Kreis.</span></label>
+        <label class="mode"><input type="radio" name="mode" value="type">
+          <span class="mode-title">Eintippen</span>
+          <span class="mode-desc">Ein Kreis ist markiert – geben Sie seinen Namen ein.</span></label>
+        <label class="mode"><input type="radio" name="mode" value="mc">
+          <span class="mode-title">Auswahl</span>
+          <span class="mode-desc">Ein Kreis ist markiert – wählen Sie aus vier Namen.</span></label>
+        <label class="mode"><input type="radio" name="mode" value="explore">
+          <span class="mode-title">Erkunden</span>
+          <span class="mode-desc">Karte frei erkunden, ohne Wertung.</span></label>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2><span class="step">2</span> Gebiet</h2>
+      <div class="field">
+        <label for="region">Lernen nach Bundesland oder Regierungsbezirk</label>
+        <select id="region"></select>
+      </div>
+      <div class="field">
+        <span class="label">Gebietseinheiten</span>
+        <div class="seg" id="filter" role="radiogroup">
+          <label><input type="radio" name="filter" value="all" checked><span>Alle</span></label>
+          <label><input type="radio" name="filter" value="lk"><span>Landkreise</span></label>
+          <label><input type="radio" name="filter" value="ks"><span>Kreisfreie Städte</span></label>
+        </div>
+      </div>
+      <p class="count" id="count"></p>
+    </section>
+
+    <section class="block">
+      <div class="best" id="best"></div>
+      <button class="btn btn-primary btn-block" id="start">Starten</button>
+    </section>
+
+    <nav class="links">
+      <button class="linkbtn" id="open-records">Alle Bestzeiten</button>
+      <button class="linkbtn" id="open-about">Über diese Anwendung</button>
+    </nav>
+  </div>
+</main>
+
+<!-- ============ SPIEL ============ -->
+<main id="screen-game" class="screen">
+  <div class="gamebar">
+    <button class="iconbtn" id="back" aria-label="Zurück zum Menü">&#8592; Menü</button>
+    <div class="gamebar-mid" id="gamebar-title"></div>
+    <div class="timer" id="timer">0:00</div>
+  </div>
+
+  <div class="prompt" id="prompt">
+    <div class="prompt-main">
+      <span class="prompt-label" id="prompt-label"></span>
+      <span class="prompt-name" id="prompt-name"></span>
+    </div>
+    <div class="prompt-stats">
+      <span id="progress"></span>
+      <span id="score"></span>
+    </div>
+  </div>
+  <div class="progressbar"><div id="progressfill"></div></div>
+
+  <div class="mapwrap" id="mapwrap">
+    <svg id="map" role="img" aria-label="Karte der Kreise">
+      <g id="g-kreise"></g>
+      <path id="p-rb" class="rb-lines"/>
+      <path id="p-land" class="land-lines"/>
+      <path id="p-outline" class="outline"/>
+      <g id="g-labels"></g>
+      <g id="g-marks"></g>
+    </svg>
+    <div class="toast" id="toast" aria-live="polite"></div>
+    <div class="zoom">
+      <button class="iconbtn" id="z-in" aria-label="Vergrößern">+</button>
+      <button class="iconbtn" id="z-out" aria-label="Verkleinern">&minus;</button>
+      <button class="iconbtn" id="z-fit" aria-label="Einpassen">&#9633;</button>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-type" hidden>
+    <form id="type-form" autocomplete="off">
+      <ul class="suggest" id="suggest"></ul>
+      <div class="type-row">
+        <input id="type-input" type="text" inputmode="text" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Name des Kreises">
+        <button class="btn btn-primary" type="submit">OK</button>
+      </div>
+      <button type="button" class="linkbtn small" id="giveup">Weiß ich nicht</button>
+    </form>
+  </div>
+
+  <div class="panel" id="panel-mc" hidden>
+    <div class="mc" id="mc"></div>
+  </div>
+
+  <div class="panel" id="panel-explore" hidden>
+    <div class="info" id="info"><p class="muted">Tippen Sie auf einen Kreis.</p></div>
+    <label class="check"><input type="checkbox" id="labels-toggle"> Namen auf der Karte anzeigen</label>
+  </div>
+</main>
+
+<!-- ============ DIALOGE ============ -->
+<dialog id="dlg-result" class="dlg">
+  <h2>Ergebnis</h2>
+  <dl class="result" id="result"></dl>
+  <p class="newbest" id="newbest" hidden>Neue Bestleistung</p>
+  <div class="dlg-actions">
+    <button class="btn btn-primary" id="r-again">Neue Runde</button>
+    <button class="btn" id="r-errors">Fehler wiederholen</button>
+    <button class="btn" id="r-menu">Zum Menü</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-records" class="dlg">
+  <h2>Bestzeiten</h2>
+  <div id="records"></div>
+  <div class="dlg-actions">
+    <button class="btn" id="records-clear">Alle löschen</button>
+    <button class="btn btn-primary" data-close>Schließen</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-about" class="dlg">
+  <h2>Über diese Anwendung</h2>
+  <p>Lernanwendung für alle 400 Kreise Deutschlands (294 Landkreise und 106 kreisfreie Städte, Stand der Gebietsgliederung 2024).</p>
+  <p>Gelernt werden kann bundesweit, je Bundesland oder je Regierungsbezirk. Regierungsbezirke bestehen heute nur noch in Baden-Württemberg, Bayern, Hessen und Nordrhein-Westfalen. Für Niedersachsen, Rheinland-Pfalz und Sachsen stehen die ehemaligen Bezirke als statistische Regionen zusätzlich zur Verfügung.</p>
+  <p>Bestzeiten werden ausschließlich lokal auf diesem Gerät gespeichert. Nach dem ersten Laden funktioniert die Anwendung auch ohne Internetverbindung.</p>
+  <p class="small">Kartengrundlage: © EuroGeographics für die Verwaltungsgrenzen (Eurostat GISCO, NUTS 2024, 1:3 Mio.).<br>Kein offizielles Angebot einer Behörde.</p>
+  <div class="dlg-actions"><button class="btn btn-primary" data-close>Schließen</button></div>
+</dialog>
+
+<script src="js/geo.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
