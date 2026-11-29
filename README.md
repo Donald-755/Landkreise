@@ -30,8 +30,9 @@ Web-App zum Lernen aller **400 Kreise** Deutschlands (294 Landkreise, 106 kreisf
 ## Veröffentlichen mit GitHub Pages
 
 1. Legen Sie auf GitHub ein neues **öffentliches** Repository an, z. B. `kreise-lernen`.
-2. Laden Sie den **Inhalt** dieses Ordners hoch, also nicht den Ordner selbst. Sie können die Dateien unter *Add file → Upload files* per Drag & Drop hochladen.
-   `index.html` muss dabei direkt im Hauptverzeichnis liegen.
+2. Entpacken Sie die ZIP und laden Sie alle Dateien hoch. Sie können sie unter *Add file → Upload files* auf einmal per Drag & Drop hochladen.
+   Da es keine Unterordner gibt, liegt `index.html` automatisch im Hauptverzeichnis.
+   *Hinweis:* Die Datei `.nojekyll` ist auf dem Mac versteckt. Sie ist nicht zwingend nötig, die App funktioniert auch ohne sie.
 3. Öffnen Sie *Settings → Pages* und wählen Sie unter *Build and deployment* bei *Source* den Eintrag **Deploy from a branch**. Stellen Sie dann den Branch auf **main** und den Ordner auf **/ (root)** und klicken Sie auf *Save*.
 4. Nach ein bis zwei Minuten ist die App erreichbar unter
    `https://<IHR-BENUTZERNAME>.github.io/kreise-lernen/`
@@ -52,22 +53,24 @@ git push -u origin main
 
 ## Updates
 
-Wenn Sie Dateien ändern, erhöhen Sie in `sw.js` die Versionsnummer (`kreise-v1` → `kreise-v2`). So laden installierte Apps die neue Version. Danach müssen Sie die App ein- bis zweimal öffnen.
+Wenn Sie Dateien ändern, erhöhen Sie in `sw.js` die Versionsnummer (z. B. `kreise-v2` → `kreise-v3`). So laden installierte Apps die neue Version. Danach müssen Sie die App ein- bis zweimal öffnen.
 
 ## Aufbau
 
+Alle Dateien liegen direkt im Hauptverzeichnis, es gibt keine Unterordner:
+
 ```
 index.html             Oberfläche
-css/style.css          Gestaltung (schlichter Behördenstil)
-js/app.js              Spiellogik, Karte, Gesten, Bestzeiten
-js/geo.js              Kartendaten (400 Kreise als SVG-Pfade, Länder- und Bezirksgrenzen)
+style.css              Gestaltung (schlichter Behördenstil)
+app.js                 Spiellogik, Karte, Gesten, Bestzeiten
+geo.js                 Kartendaten (400 Kreise als SVG-Pfade, Länder- und Bezirksgrenzen)
 sw.js                  Service Worker (Offline)
 manifest.webmanifest   App-Manifest
-icons/                 App-Symbole
-tools/                 Skripte zum Neuerzeugen von js/geo.js
+icon-*.png             App-Symbole
+build-geo.sh           erzeugt geo.js neu (nutzt build_prep.py und build_gen.py)
 ```
 
-Die Kartendaten lassen sich mit `tools/build-geo.sh` neu erzeugen. Dafür brauchen Sie Python 3 und Node.js.
+Die Kartendaten lassen sich mit `./build-geo.sh` neu erzeugen. Dafür brauchen Sie Python 3 und Node.js.
 
 ## Datenquelle und Lizenz
 

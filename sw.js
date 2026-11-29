@@ -1,7 +1,7 @@
 /* Service Worker: Offline-Nutzung. Bei Änderungen VERSION erhöhen. */
-const VERSION = 'kreise-v1';
-const FILES = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/geo.js', 'manifest.webmanifest',
-  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-512-maskable.png'];
+const VERSION = 'kreise-v2';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'geo.js', 'manifest.webmanifest',
+  'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
