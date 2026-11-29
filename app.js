@@ -2,6 +2,7 @@
 'use strict';
 (function () {
   const G = window.GEO;
+  if (!G) return; // Hinweis erscheint über die Diagnose in index.html
   const K = G.kreise;
   K.forEach((k, i) => { k.i = i; k.city = k.t !== 'Landkreis'; });
 

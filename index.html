@@ -168,7 +168,22 @@
   <div class="dlg-actions"><button class="btn btn-primary" data-close>Schließen</button></div>
 </dialog>
 
-<script src="geo.js"></script>
-<script src="app.js"></script>
+<div id="diag" class="diag" hidden></div>
+<script>
+  // Diagnose: zeigt sichtbar an, wenn eine Datei fehlt oder ein Fehler auftritt
+  window.__diag = function (msg) {
+    var d = document.getElementById('diag'); d.hidden = false;
+    d.innerHTML += '<p>' + String(msg).replace(/</g, '&lt;') + '</p>';
+  };
+  window.addEventListener('error', function (e) {
+    window.__diag('Fehler: ' + e.message + (e.filename ? ' (' + e.filename.split('/').pop() + ', Zeile ' + e.lineno + ')' : ''));
+  });
+</script>
+<script src="geo.js" onerror="__diag('Die Datei „geo.js“ wurde nicht gefunden. Bitte prüfen Sie, ob sie im Repository direkt neben index.html liegt.')"></script>
+<script src="app.js" onerror="__diag('Die Datei „app.js“ wurde nicht gefunden. Bitte prüfen Sie, ob sie im Repository direkt neben index.html liegt.')"></script>
+<script>
+  if (!window.GEO) __diag('Die Kartendaten konnten nicht geladen werden (geo.js).');
+  else if (!document.querySelector('#region option')) __diag('Die Anwendung wurde nicht gestartet (app.js). Browser: ' + navigator.userAgent);
+</script>
 </body>
 </html>

@@ -167,3 +167,6 @@ select:focus,input[type=text]:focus{outline:3px solid var(--gold);outline-offset
   .prompt-name{font-size:24px}
 }
 @media (hover:hover){#map path.k:not(.off):not(.ok1):not(.ok2):not(.ok3):not(.fail):not(.hl):not(.sel):not(.wrong):hover{fill:#c4ccd4}}
+.diag{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--safe-b));z-index:99;background:#fff4f4;border:2px solid var(--fail);
+  color:#5a0010;padding:10px 14px;font-size:14px;line-height:1.4;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.diag p{margin:4px 0}
