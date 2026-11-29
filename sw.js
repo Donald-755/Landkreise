@@ -1,5 +1,5 @@
 /* Service Worker: Offline-Nutzung. Bei Änderungen VERSION erhöhen. */
-const VERSION = 'kreise-v3';
+const VERSION = 'kreise-v4';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'geo.js', 'manifest.webmanifest',
   'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png'];
 self.addEventListener('install', e => {
